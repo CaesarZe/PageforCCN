@@ -12,6 +12,7 @@ const template = process.env.SYNC_TEMPLATE || path.join(base,'PageforCCN-main/pe
 const text = v => typeof v === 'string' ? v : Array.isArray(v) ? v.map(x => x.text || x.title || '').join('') : '';
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = v => { try { const u = new URL(v); return ['https:', 'http:'].includes(u.protocol) ? u.href : ''; } catch {return ''} };
+const linkify = value => { const s=String(value); const pattern=/https?:\/\/[^\s<>"']+/g; let result='',last=0,m; while((m=pattern.exec(s))){result+=esc(s.slice(last,m.index));const href=safeUrl(m[0]);result+=href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(m[0])}</a>`:esc(m[0]);last=pattern.lastIndex;}return result+esc(s.slice(last)); };
 const download = (u, dest) => new Promise((resolve, reject) => {
   const parsed = new URL(u);
   if (parsed.protocol !== 'https:' || !['wdcdn.qpic.cn'].includes(parsed.hostname)) return reject(Error('Unexpected photo host'));
@@ -43,7 +44,9 @@ async function main(){
     if(Array.isArray(img)&&img.length){if(!img[0].imageUrl)throw Error('Photo has no download URL'); const file=await download(img[0].imageUrl,path.join(out,'assets/images/members',record.record_id));photo='assets/images/members/'+file;}
     const line=(title,value)=>value?`<p><strong>${esc(title)}:</strong><br>${esc(value).replace(/\r?\n/g,'<br>')}</p>`:'';
     let card=`    <div class="member-card">\n${photo?`      <img src="${esc(photo)}" alt="${esc(name)}" class="member-photo">\n`:''}      <h4>${esc(name)}</h4>\n      <p><em>${esc(role)}</em></p>\n`;
-    card+=line('Research',text(v['研究方向或简介（原网站）']))+line('Publications',text(v['论文（原网站）']))+line('Patents',text(v['专利']))+line('Software',text(v['软件（原网站）']));
+    const papers=text(v['论文（原网站）']).trim();
+    const paperMarkup=papers?`<div class="member-publications"><strong>Publications:</strong><ol>${papers.split(/\r?\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<li>${linkify(p)}</li>`).join('')}</ol></div>`:'';
+    card+=line('Research',text(v['研究方向或简介（原网站）']))+paperMarkup+line('Patents',text(v['专利']))+line('Software',text(v['软件（原网站）']));
     const code=v['代码链接（自行填写）']; const rawLink=typeof code==='string'?code:Array.isArray(code)?(code[0]?.link||code[0]?.url):(code?.url||code?.link); const link=safeUrl(rawLink||'');
     if(link)card+=`<p><strong>Code:</strong> <a href="${esc(link)}" rel="noopener noreferrer">${esc(link)}</a></p>`;
     const email=text(v['公开邮箱（自行填写）']).trim(); if(email && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))card+=`<p><strong>Email:</strong> <a href="mailto:${esc(email)}">${esc(email)}</a></p>`;

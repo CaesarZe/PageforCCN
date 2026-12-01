@@ -1,7 +1,18 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Downloads — CCNlab</title>
-<link rel="stylesheet" href="assets/css/style.css"/></head>
+<link rel="stylesheet" href="assets/css/style.css"/>
+<style>
+.resource-example { margin: 16px 0; padding: 16px; overflow-x: auto; background: #f3f7fb; border-radius: 8px; line-height: 1.5; }
+.resource-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.resource-links a { text-decoration: underline; }
+@media (max-width: 820px) {
+  .navbar .inner { flex-wrap: wrap; }
+  .navbar nav { flex-basis: 100%; }
+  .navbar nav > ul { display: none; flex-direction: column; align-items: stretch; gap: 0; }
+  .navbar nav > ul.open { display: flex; }
+}
+</style></head>
 <body>
 <header class="site-header"><div class="site-title">Downloads</div><div class="site-subtitle">Tools · Data · Docs</div></header>
 
@@ -13,23 +24,11 @@
     <button class="nav-toggle">Menu</button>
     <nav>
       <ul>
-       <a href="index.html">Home</a></li>
+        <li><a href="index.html">Home</a></li>
         <li><a href="people.html">People</a></li>
         <li><a href="research.html">Research</a></li>
         <li><a href="funding.html">Funding</a></li>
-        <li class="has-dropdown">
-          <a href="#">Publications ▾</a>
-          <ul>
-            <li><a href="publications/2025.html">2025</a></li>
-            <li><a href="publications/2024.html">2024</a></li>
-            <li><a href="publications/2023.html">2023</a></li>
-            <li><a href="publications/2022.html">2022</a></li>
-            <li><a href="publications/2021.html">2021</a></li>
-            <li><a href="publications/2020.html">2020</a></li>
-            <li><a href="publications/2019.html">2019</a></li>
-            <li><a href="publications/2013-2018.html">2013–2018</a></li>
-          </ul>
-        </li>
+        <li><a href="publications/2025.html">Publications</a></li>
         <li class="active"><a href="downloads.html">Downloads</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
@@ -40,16 +39,27 @@
 
 <main class="container">
   <article class="card">
-    <h2>Tools</h2>
-    <ul><li>CCNlab Toolkit — <a href="#">GitHub</a></li></ul>
-    <h2 style="margin-top:16px">Data</h2>
-    <ul><li>Example dataset A (N=50) — <a href="#">Download</a></li></ul>
+    <h2>Code and resources</h2>
+    <p>This page will provide links to research code, tools and data released by CCNlab.</p>
+    <h3>Python example</h3>
+    <p>A small demonstration of displaying and downloading code from the website. The numbers below are illustrative, not research data.</p>
+    <pre class="resource-example"><code>from statistics import mean
+
+values = [1, 2, 3, 4, 5]
+print("Mean:", mean(values))</code></pre>
+    <div class="resource-links">
+      <a href="downloads/code/mean_demo.py" download>Download the Python example</a>
+      <a href="https://github.com/CaesarZe/PageforCCN/blob/main/downloads/code/mean_demo.py">View the example on GitHub</a>
+    </div>
+    <h3>Research code and data</h3>
+    <p>Links to lab resources will be added as they are released.</p>
   </article>
   <aside class="card">
-    <h3>License</h3>
-    <p class="small">Open license; see each package for specific terms.</p>
+    <h3>Using resources</h3>
+    <p class="small">Please check the terms provided with each resource. For questions, <a href="contact.html">contact the lab</a>.</p>
   </aside>
 </main>
 <footer class="footer"><div class="inner">© 2025 CCNlab</div></footer>
 <script src="assets/js/main.js"></script>
 </body></html>
+

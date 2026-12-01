@@ -50,10 +50,14 @@ async function main(){
   for(const record of records){
     const v=record.values||{}, name=text(v['姓名（原网站）']).trim(), role=text(v['身份（原网站，待核对）']).trim();
     if(!name||!role||!/^[a-zA-Z0-9_-]+$/.test(record.record_id)) throw Error('A record has no name or role');
-    let photo=photos[name]||''; const img=v['照片（自行填写）'];
+    let photo=photos[name]||'';
+    if(photo && (!/^assets\/images\/[a-zA-Z0-9_./-]+$/.test(photo) || photo.includes('..') || !fs.existsSync(path.join(path.dirname(template),photo)))) photo='';
+    const img=v['照片（自行填写）'];
     if(Array.isArray(img)&&img.length){if(!img[0].imageUrl)throw Error('Photo has no download URL'); const file=await download(img[0].imageUrl,path.join(out,'assets/images/members',record.record_id));photo='assets/images/members/'+file;}
     const line=(title,value)=>value?`<p><strong>${esc(title)}:</strong><br>${esc(value).replace(/\r?\n/g,'<br>')}</p>`:'';
-    let card=`    <div class="member-card">\n${photo?`      <img src="${esc(photo)}" alt="${esc(name)}" class="member-photo">\n`:''}      <h4>${esc(name)}</h4>\n      <p><em>${esc(role)}</em></p>\n`;
+    const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase();
+    const avatar=photo?`<img src="${esc(photo)}" alt="${esc(name)}" class="member-photo">`:`<div class="member-photo member-photo-placeholder" aria-hidden="true">${esc(initials)}</div>`;
+    let card=`    <div class="member-card">\n      ${avatar}\n      <h4>${esc(name)}</h4>\n      <p><em>${esc(role)}</em></p>\n`;
     const papers=text(v['论文（原网站）']).trim();
     const entries=papers.split(/\r?\n/).map(p=>p.trim()).filter(Boolean), first=entries.filter(p=>paperRole(p,name)), other=entries.filter(p=>!paperRole(p,name));
     const items=arr=>`<ol>${arr.map(p=>`<li>${linkify(stripRole(p))}</li>`).join('')}</ol>`;
